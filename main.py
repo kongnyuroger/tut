@@ -35,8 +35,6 @@ def display_home():
 
     turtle.onscreenclick(click)
 
-turtle.listen()
-turtle.done()
-
 display_home()
+turtle.listen()
 screen.mainloop()
