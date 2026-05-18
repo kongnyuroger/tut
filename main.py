@@ -64,49 +64,63 @@ def signup(course_name):
 def display_home():
     screen.bgpic("home.gif")
 
-    # Turtle coordinate system: origin at centre of 1376×768 window
-    #   x  →  pixel_x − 688   (range −688 … +688)
-    #   y  →  384 − pixel_y   (range +384 … −384, y positive upward)
+    # ── Coordinate reference ─────────────────────────────────────────────────
+    # Screen : 1376 × 768 px, origin at centre
+    # Formula: x_turtle = pixel_x − 688
+    #          y_turtle = 384 − pixel_y   (y positive = upward)
     #
-    # Learn-card section sits between pixel rows ~460–665 (turtle y −76 … −281)
-    # Four cards split the width in roughly equal quarters.
-    #
-    # Card              pixel x        turtle x
-    # ─────────────────────────────────────────
-    # Traditional Dances   12–336      −676…−352
-    # Prepare Ndolé       348–672      −340…−16
-    # Style Toghu&Fashion  684–1008      −4… 320
-    # Play Bikutsi Rhythms 1020–1364     332… 676
+    # ┌─────────────────────────────────────────────────────────────────────┐
+    # │  LEARN CARDS  (pixel rows 455 → 668, turtle y −71 → −284)          │
+    # │                                                                     │
+    # │  pixel_x range   turtle_x range   card                             │
+    # │  12  → 338       −676 → −350      Card 1 · Traditional Dances      │
+    # │  350 → 676       −338 →  −12      Card 2 · Prepare Ndolé           │
+    # │  688 → 1014       0   →  326      Card 3 · Style Toghu & Fashion   │
+    # │  1026 → 1364     338  →  676      Card 4 · Play Bikutsi Rhythms    │
+    # └─────────────────────────────────────────────────────────────────────┘
 
-    CARD_Y_TOP    = -76    # turtle y of card top edge
-    CARD_Y_BOTTOM = -281   # turtle y of card bottom edge
+    # Vertical band shared by all four learn cards
+    CARD_Y_TOP    = -71    # turtle y ≈ pixel row 455 (top of card images)
+    CARD_Y_BOTTOM = -284   # turtle y ≈ pixel row 668 (bottom of START LEARNING btn)
 
+    # Each card defined by its horizontal turtle-x bounds and course name
     CARDS = [
-        {"name": "Traditional Dances",    "x1": -676, "x2": -352},
-        {"name": "Prepare Ndolé",         "x1": -340, "x2":  -16},
-        {"name": "Style Toghu & Fashion", "x1":   -4, "x2":  320},
-        {"name": "Play Bikutsi Rhythms",  "x1":  332, "x2":  676},
+        # Card 1 – leftmost
+        {
+            "name": "Traditional Dances",
+            "subtitle": "Master Bamum moves · Bikutsi & Makossa",
+            "x1": -676, "x2": -350,
+        },
+        # Card 2
+        {
+            "name": "Prepare Ndolé",
+            "subtitle": "Authentic Cameroon Recipe · Step-by-step cooking",
+            "x1": -338, "x2": -12,
+        },
+        # Card 3
+        {
+            "name": "Style Toghu & Fashion",
+            "subtitle": "Modern Cameroonian Styles · Ankara designs",
+            "x1": 0, "x2": 326,
+        },
+        # Card 4 – rightmost
+        {
+            "name": "Play Bikutsi Rhythms",
+            "subtitle": "Traditional Drumming & Beats · Master the rhythm",
+            "x1": 338, "x2": 676,
+        },
     ]
 
     def click(x, y):
         print(f"click → turtle ({x:.0f}, {y:.0f})")
 
-        # ── Learn cards ──────────────────────────────────────────────────────
+        # ── Learn cards (entire card area is clickable) ───────────────────────
         if CARD_Y_BOTTOM <= y <= CARD_Y_TOP:
             for card in CARDS:
                 if card["x1"] <= x <= card["x2"]:
+                    print(f"  → opening signup for: {card['name']}")
                     signup(card["name"])
                     return
-
-        # ── Nav bar (existing labels) ─────────────────────────────────────────
-        if x >= -375 and x <= -223 and y >= 220 and y <= 348:   # About Us
-            turtle.textinput("About Us", "Welcome to the About Us page!")
-
-        if x >= -204 and x <= -55 and y >= 217 and y <= 344:    # Fashion
-            turtle.textinput("Fashion", "Welcome to the Fashion page!")
-
-        if x >= -634 and x <= -323 and y >= -230 and y <= -8:   # Cloth & Styling
-            turtle.textinput("Cloth and Styling", "Welcome to the Cloth and Styling page!")
 
     turtle.onscreenclick(click)
 
