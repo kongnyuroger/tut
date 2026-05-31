@@ -71,12 +71,12 @@ def display_signup():
     # inserting textboxes on the screen
 
     username_textbox = tk.Entry(
-        screen2, font=("Arial", 15), bg="#ffffff", fg="#2e1e0f", bd=0
+        screen2, font=("Arial", 15), bg="#e4cea7", fg="#2e1e0f", bd=0
     )
     username_textbox.place(x=563, y=347, width=245, height=30)
 
     password_textbox = tk.Entry(
-        screen2, font=("Arial", 15), bg="#ffffff", fg="#2e1e0f", bd=0, show="*"
+        screen2, font=("Arial", 15), bg="#e4cea7", fg="#2e1e0f", bd=0, show="*"
     )
     password_textbox.place(x=563, y=415, width=245, height=30)
 
@@ -128,16 +128,32 @@ def display_signup():
                 messagebox.showinfo("Success", "Sign Up Successful")
                 screen2.destroy()
         user_SignUp()
-    # insert sign up button
+    # sign up button — main CTA, same position and size as the login button was
     signup_button = tk.Button(
         screen2,
         text="Sign Up",
         command=authenticate_signup,
-        font=("Helevetica", 20, "bold"),
+        font=("Helvetica", 20, "bold"),
         bg="#e4cea7",
         fg="#2e1e0f",
+        relief="flat",
+        bd=0,
     )
-    signup_button.place(x=640, y=420, width=170, height=72)
+    signup_button.place(x=563, y=490, width=245, height=60)
+
+    # login button — small, placed on the "Sign Up" heading text area
+    login_button = tk.Button(
+        screen2,
+        text="Login",
+        command=login_screen,
+        font=("Helvetica", 10),
+        bg="#e4cea7",
+        fg="#2e1e0f",
+        relief="flat",
+        bd=0,
+        cursor="hand2",
+    )
+    login_button.place(x=630, y=290, width=110, height=28)
     screen2.mainloop()
 
 
