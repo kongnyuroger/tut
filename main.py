@@ -19,28 +19,70 @@ get_password = ""
 get_username1 = ""
 get_password1 = ""
 
+IMAGE_CACHE = {}
+
+
+def load_Image_assets():
+    gif_image = Image.open("user_login.gif")
+    IMAGE_CACHE["login.gif"] = [
+        ImageTk.PhotoImage(
+            frame.copy().convert("RGBA").resize((1376, 768)),
+        )
+        for frame in ImageSequence.Iterator(gif_image)
+    ]
+
+
+def displaying_home():
+    root = screen.getcanvas().winfo_toplevel()  # parent screen
+    screen4 = tk.Toplevel(root)  # child screen
+    screen4.title("Home")
+    screen4.geometry("1376x768")
+    screen4.resizable(False, False)  # user cannot resize the screen
+    screen4.config(bg="black")
+    screen4.mainloop()
+
+
 def login_screen():
     root = screen.getcanvas().winfo_toplevel()  # parent screen
-    screen3 = tk.Toplevel(root)  # child screen    
+    screen3 = tk.Toplevel(root)  # child screen
     screen3.title("Login")
     screen3.geometry("1376x768")
-    screen3.resizable(False, False) 
-    label = tk.Label(screen3, text="Login", bg='#e4cea7')
+    screen3.resizable(False, False)
+    # diplay login waiting screen
+    mboa_image = ImageTk.PhotoImage(
+        Image.open("option1.png").resize((1376, 768)), master=screen3
+    )
+
+    label = tk.Label(screen3, image=mboa_image, bg="black")
+    label.image = mboa_image
     label.pack()
     username_textbox2 = tk.Entry(
         screen3, font=("Arial", 15), bg="#ffffff", fg="#2e1e0f", bd=0
     )
-    username_textbox2.place(x=563, y=347, width=245, height=30)
 
     password_textbox2 = tk.Entry(
         screen3, font=("Arial", 15), bg="#ffffff", fg="#2e1e0f", bd=0, show="*"
     )
-    password_textbox2.place(x=563, y=415, width=245, height=30)
+
     def authenticate_login():
         global get_username1, get_password1
         get_username1 = username_textbox2.get()
         get_password1 = password_textbox2.get()
-        
+        print(get_username1, get_password)
+        try:
+            with open("users.json", "r") as file:
+                users = json.load(file)
+                if get_username1 in users and users[get_username1] == get_password1:
+                    messagebox.showinfo("Success", "Login Successful")
+                    screen3.destroy()
+                    displaying_home()
+                else:
+                    messagebox.showerror("Error", "Invalid username or password")
+                    # Clear the textboxes
+                    username_textbox2.delete(0, tk.END)
+                    password_textbox2.delete(0, tk.END)
+        except FileNotFoundError:
+            messagebox.showerror("Error", "Database file not found")
 
     login_button2 = tk.Button(
         screen3,
@@ -52,7 +94,6 @@ def login_screen():
         relief="flat",
         bd=0,
     )
-    login_button2.place(x=563, y=490, width=245, height=40)
 
     # signup-button — small, placed on the "Sign Up" heading text area
     signup_button2 = tk.Button(
@@ -66,35 +107,41 @@ def login_screen():
         bd=0,
         cursor="hand2",
     )
-    signup_button2.place(x=730, y=537, width=110, height=28)
-    def animate(frames, frame_index = 0):
-        frame_index = frame_index % len(frames) # ensures that the frame index is within the range     of the frames list
-        try:
-            label.config(image = frames[frame_index])
-            screen3.after(50, animate, frames, frame_index + 1) # 100ms(1 second) delay between     frames
-        except tk.TclError:  # if the window is closed, the TclError exception is raised
-            pass # ignore the error if the window is closed
 
+    def animate(frames, frame_index=0):
+        frame_index = frame_index % len(
+            frames
+        )  # ensures that the frame index is within the range     of the frames list
+        try:
+            label.config(image=frames[frame_index])
+            screen3.after(
+                10, animate, frames, frame_index + 1
+            )  # 10ms delay between frames (faster animation)
+        except tk.TclError:  # if the window is closed, the TclError exception is raised
+            pass  # ignore the error if the window is closed
 
     # animation insertion
     def load_and_play():
         image = Image.open("user_login.gif")
-        raw_frames = [frame.copy().convert("RGBA").resize((1376, 768)) for frame in                         ImageSequence.Iterator(image)]
+        raw_frames = [
+            frame.copy().convert("RGBA").resize((1376, 768))
+            for frame in ImageSequence.Iterator(image)
+        ]
+
         def start_animation():
-            frames = [ImageTk.PhotoImage(frame, master = screen3) for frame in raw_frames]
+            frames = [ImageTk.PhotoImage(frame, master=screen3) for frame in raw_frames]
             username_textbox2.place(x=563, y=347, width=245, height=30)
             password_textbox2.place(x=563, y=415, width=245, height=30)
-            login_button2.place(x = 620, y = 540, width = 190, height = 40)
+            login_button2.place(x=620, y=540, width=190, height=40)
             signup_button2.place(x=730, y=537, width=110, height=28)
 
-            
             animate(frames)
+
         screen3.after(0, start_animation)
 
-    threading.Thread(target = load_and_play, daemon = True).start() # daemon = True means that the thread will be killed when the main program exits
-
-
-    
+    threading.Thread(
+        target=load_and_play, daemon=True
+    ).start()  # daemon = True means that the thread will be killed when the main program exits
 
 
 def display_home():
