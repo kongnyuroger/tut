@@ -132,8 +132,8 @@ def login_screen():
             frames = [ImageTk.PhotoImage(frame, master=screen3) for frame in raw_frames]
             username_textbox2.place(x=563, y=347, width=245, height=30)
             password_textbox2.place(x=563, y=415, width=245, height=30)
-            login_button2.place(x=620, y=500, width=190, height=40)
-            signup_button2.place(x=730, y=537, width=110, height=28)
+            login_button2.place(x=620, y=460, width=190, height=40)
+            signup_button2.place(x=660, y=545, width=110, height=28)
 
             animate(frames)
 
