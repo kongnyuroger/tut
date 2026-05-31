@@ -153,7 +153,7 @@ def display_signup():
         bd=0,
         cursor="hand2",
     )
-    login_button.place(x=630, y=565, width=110, height=28)
+    login_button.place(x=608, y=542, width=110, height=28)
     screen2.mainloop()
 
 
