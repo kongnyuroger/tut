@@ -139,7 +139,7 @@ def display_signup():
         relief="flat",
         bd=0,
     )
-    signup_button.place(x=563, y=490, width=245, height=60)
+    signup_button.place(x=563, y=490, width=245, height=40)
 
     # login button — small, placed on the "Sign Up" heading text area
     login_button = tk.Button(
@@ -153,7 +153,7 @@ def display_signup():
         bd=0,
         cursor="hand2",
     )
-    login_button.place(x=630, y=290, width=110, height=28)
+    login_button.place(x=630, y=565, width=110, height=28)
     screen2.mainloop()
 
 
