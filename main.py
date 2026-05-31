@@ -6,6 +6,9 @@ from PIL import Image, ImageTk  # insertion for images using the Tkinter library
 import json  # JSON database is used to store the data
 import os  # insertion for file handling (text files .txt)
 import matplotlib as plt  # insertion for graphs (bar charts, line graphs)
+import threading
+from PIL import ImageSequence
+
 
 screen = turtle.Screen()
 screen.setup(width=1376, height=768)  # picture resolution in pixels
@@ -13,12 +16,85 @@ screen.setup(width=1376, height=768)  # picture resolution in pixels
 get_username = ""
 get_password = ""
 
+get_username1 = ""
+get_password1 = ""
+
 def login_screen():
-        root = screen.getcanvas().winfo_toplevel()  # parent screen
-        screen3 = tk.Toplevel(root)  # child screen    
-        screen3.title("Login")
-        screen3.geometry("1376x768")
-        screen3.resizable(False, False) 
+    root = screen.getcanvas().winfo_toplevel()  # parent screen
+    screen3 = tk.Toplevel(root)  # child screen    
+    screen3.title("Login")
+    screen3.geometry("1376x768")
+    screen3.resizable(False, False) 
+    label = tk.Label(screen3, text="Login", bg='#e4cea7')
+    label.pack()
+    username_textbox2 = tk.Entry(
+        screen3, font=("Arial", 15), bg="#ffffff", fg="#2e1e0f", bd=0
+    )
+    username_textbox2.place(x=563, y=347, width=245, height=30)
+
+    password_textbox2 = tk.Entry(
+        screen3, font=("Arial", 15), bg="#ffffff", fg="#2e1e0f", bd=0, show="*"
+    )
+    password_textbox2.place(x=563, y=415, width=245, height=30)
+    def authenticate_login():
+        global get_username1, get_password1
+        get_username1 = username_textbox2.get()
+        get_password1 = password_textbox2.get()
+        
+
+    login_button2 = tk.Button(
+        screen3,
+        text="Login",
+        command=authenticate_login,
+        font=("Helvetica", 20, "bold"),
+        bg="#e4cea7",
+        fg="#2e1e0f",
+        relief="flat",
+        bd=0,
+    )
+    login_button2.place(x=563, y=490, width=245, height=40)
+
+    # signup-button — small, placed on the "Sign Up" heading text area
+    signup_button2 = tk.Button(
+        screen3,
+        text="Signup",
+        command=login_screen,
+        font=("Helvetica", 10),
+        bg="#e4cea7",
+        fg="#2e1e0f",
+        relief="flat",
+        bd=0,
+        cursor="hand2",
+    )
+    signup_button2.place(x=730, y=537, width=110, height=28)
+    def animate(frames, frame_index = 0):
+        frame_index = frame_index % len(frames) # ensures that the frame index is within the range     of the frames list
+        try:
+            label.config(image = frames[frame_index])
+            screen3.after(50, animate, frames, frame_index + 1) # 100ms(1 second) delay between     frames
+        except tk.TclError:  # if the window is closed, the TclError exception is raised
+            pass # ignore the error if the window is closed
+
+
+    # animation insertion
+    def load_and_play():
+        image = Image.open("user_login.gif")
+        raw_frames = [frame.copy().convert("RGBA").resize((1376, 768)) for frame in                         ImageSequence.Iterator(image)]
+        def start_animation():
+            frames = [ImageTk.PhotoImage(frame, master = screen3) for frame in raw_frames]
+            username_textbox2.place(x=563, y=347, width=245, height=30)
+            password_textbox2.place(x=563, y=415, width=245, height=30)
+            login_button2.place(x = 620, y = 540, width = 190, height = 40)
+            signup_button2.place(x=730, y=537, width=110, height=28)
+
+            
+            animate(frames)
+        screen3.after(0, start_animation)
+
+    threading.Thread(target = load_and_play, daemon = True).start() # daemon = True means that the thread will be killed when the main program exits
+
+
+    
 
 
 def display_home():
@@ -58,7 +134,7 @@ def display_signup():
     screen2.geometry("1376x768")
     screen2.resizable(False, False)  # user cannot resize the screen
 
-    image1 = Image.open("mbf2.jpeg").resize((1376, 768))
+    image1 = Image.open("mbf4.png").resize((1376, 768))
     background_ImageLabel = ImageTk.PhotoImage(image1, master=screen2)
 
     # this line of code is getting ready to display the background image
@@ -127,7 +203,9 @@ def display_signup():
                 save_data(users)
                 messagebox.showinfo("Success", "Sign Up Successful")
                 screen2.destroy()
+
         user_SignUp()
+
     # sign up button — main CTA, same position and size as the login button was
     signup_button = tk.Button(
         screen2,
@@ -153,7 +231,7 @@ def display_signup():
         bd=0,
         cursor="hand2",
     )
-    login_button.place(x=608, y=542, width=110, height=28)
+    login_button.place(x=730, y=537, width=110, height=28)
     screen2.mainloop()
 
 
