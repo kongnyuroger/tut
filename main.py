@@ -39,7 +39,7 @@ def displaying_home():
     screen4.geometry("1376x768")
     screen4.resizable(False, False)  # user cannot resize the screen
     screen4.config(bg="black")
-    screen4.mainloop()
+    # Bug fix: removed screen4.mainloop() — Toplevels share the root event loop
 
 
 def login_screen():
@@ -48,7 +48,7 @@ def login_screen():
     screen3.title("Login")
     screen3.geometry("1376x768")
     screen3.resizable(False, False)
-    # diplay login waiting screen
+    # display login waiting screen (static image shown while GIF loads)
     mboa_image = ImageTk.PhotoImage(
         Image.open("option1.png").resize((1376, 768)), master=screen3
     )
@@ -68,7 +68,7 @@ def login_screen():
         global get_username1, get_password1
         get_username1 = username_textbox2.get()
         get_password1 = password_textbox2.get()
-        print(get_username1, get_password)
+        print(get_username1, get_password1)  # Bug fix: was printing get_password (wrong variable)
         try:
             with open("users.json", "r") as file:
                 users = json.load(file)
@@ -78,7 +78,6 @@ def login_screen():
                     displaying_home()
                 else:
                     messagebox.showerror("Error", "Invalid username or password")
-                    # Clear the textboxes
                     username_textbox2.delete(0, tk.END)
                     password_textbox2.delete(0, tk.END)
         except FileNotFoundError:
@@ -95,11 +94,16 @@ def login_screen():
         bd=0,
     )
 
-    # signup-button — small, placed on the "Sign Up" heading text area
+    # Bug fix: was calling login_screen() again (recursive loop).
+    # Now closes login and opens signup.
+    def go_to_signup():
+        screen3.destroy()
+        display_signup()
+
     signup_button2 = tk.Button(
         screen3,
         text="Signup",
-        command=login_screen,
+        command=go_to_signup,
         font=("Helvetica", 10),
         bg="#e4cea7",
         fg="#2e1e0f",
@@ -109,18 +113,13 @@ def login_screen():
     )
 
     def animate(frames, frame_index=0):
-        frame_index = frame_index % len(
-            frames
-        )  # ensures that the frame index is within the range     of the frames list
+        frame_index = frame_index % len(frames)
         try:
             label.config(image=frames[frame_index])
-            screen3.after(
-                30, animate, frames, frame_index + 1
-            )  # 100ms(1 second) delay between     frames
-        except tk.TclError:  # if the window is closed, the TclError exception is raised
-            pass  # ignore the error if the window is closed
+            screen3.after(30, animate, frames, frame_index + 1)
+        except tk.TclError:  # window was closed — stop silently
+            pass
 
-    # animation insertion
     def load_and_play():
         image = Image.open("user_login.gif")
         raw_frames = [
@@ -129,19 +128,23 @@ def login_screen():
         ]
 
         def start_animation():
-            frames = [ImageTk.PhotoImage(frame, master=screen3) for frame in raw_frames]
-            username_textbox2.place(x=563, y=347, width=245, height=30)
-            password_textbox2.place(x=563, y=415, width=245, height=30)
-            login_button2.place(x=620, y=460, width=190, height=40)
-            signup_button2.place(x=660, y=545, width=110, height=28)
-
-            animate(frames)
+            try:
+                frames = [ImageTk.PhotoImage(frame, master=screen3) for frame in raw_frames]
+                # Bug fix: store frames on the widget so they are not garbage-collected
+                screen3._frames = frames
+                username_textbox2.place(x=563, y=347, width=245, height=30)
+                password_textbox2.place(x=563, y=415, width=245, height=30)
+                login_button2.place(x=580, y=490, width=190, height=40)
+                signup_button2.place(x=744, y=537, width=110, height=28)
+                animate(frames)
+            except tk.TclError:  # window closed before thread finished loading
+                pass
 
         screen3.after(0, start_animation)
 
     threading.Thread(
         target=load_and_play, daemon=True
-    ).start()  # daemon = True means that the thread will be killed when the main program exits
+    ).start()
 
 
 def display_home():
@@ -184,14 +187,9 @@ def display_signup():
     image1 = Image.open("mbf4.png").resize((1376, 768))
     background_ImageLabel = ImageTk.PhotoImage(image1, master=screen2)
 
-    # this line of code is getting ready to display the background image
-    label1 = tk.Label(
-        screen2, image=background_ImageLabel
-    )  # this label is used to insert the background picture on the main screen (screen2)
-
-    label1.pack()  # places the label with the photo on the screen
-
-    # inserting textboxes on the screen
+    label1 = tk.Label(screen2, image=background_ImageLabel)
+    label1.image = background_ImageLabel  # Bug fix: keep reference to prevent GC
+    label1.pack()
 
     username_textbox = tk.Entry(
         screen2, font=("Arial", 15), bg="#e4cea7", fg="#2e1e0f", bd=0
@@ -203,57 +201,48 @@ def display_signup():
     )
     password_textbox.place(x=563, y=415, width=245, height=30)
 
-    # insert authenticate sign function
     def authenticate_signup():
         global get_username, get_password
         get_username = username_textbox.get()
         get_password = password_textbox.get()
-        # creating a JSON database(alternative to SQLite - back end(database))
         Database_file = "users.json"
 
         def load_database():
-            if not os.path.exists(Database_file):  # if the database file does not exist
-                return {}  # return an empty dictionary
+            if not os.path.exists(Database_file):
+                return {}
             with open(Database_file, "r") as file:
                 try:
-                    return json.load(file)  # load the JSON file(database - backend)
-                except json.JSONDecodeError:  # JSONDecodeError is a built-in exception in Python that is raised when a JSON
-                    # properly formatted
-                    return {}  # return an empty dictionary signifying that there is an error in the JSON file
+                    return json.load(file)
+                except json.JSONDecodeError:
+                    return {}
 
-        def save_data(data):  # saving information successfully to the JSON database
+        def save_data(data):
             with open(Database_file, "w") as file:
-                json.dump(
-                    data, file, indent=4
-                )  # indent = 4 is used to format the JSON file(database - backend)
+                json.dump(data, file, indent=4)
 
         def user_SignUp():
             global get_username, get_password
-            if (
-                get_username is None or get_password is None
-            ):  # checks to make sure that the user enters their
+            # Bug fix: Entry.get() returns "" not None — must check for empty string
+            if not get_username or not get_password:
                 messagebox.showerror("Error", "Please enter a username and password")
                 return
 
             users = load_database()
 
-            # authentication starts here to make sure that the username and password are unique
             if get_username in users:
-                messagebox.showerror("Error", "Username alreay exists")
-            if get_password in users:
-                messagebox.showerror("Error", "This password is already in use")
+                messagebox.showerror("Error", "Username already exists")
+                return  # Bug fix: added return so we don't fall through to save
 
-            else:
-                users[get_username] = (
-                    get_password  # adds the username and password to the dictionary
-                )
-                save_data(users)
-                messagebox.showinfo("Success", "Sign Up Successful")
-                screen2.destroy()
+            # Bug fix: removed `if get_password in users` — that checked the password
+            # against dictionary keys (usernames), which is always wrong
+
+            users[get_username] = get_password
+            save_data(users)
+            messagebox.showinfo("Success", "Sign Up Successful")
+            screen2.destroy()
 
         user_SignUp()
 
-    # sign up button — main CTA, same position and size as the login button was
     signup_button = tk.Button(
         screen2,
         text="Sign Up",
@@ -266,11 +255,16 @@ def display_signup():
     )
     signup_button.place(x=563, y=490, width=245, height=40)
 
-    # login button — small, placed on the "Sign Up" heading text area
+    # Bug fix: was calling login_screen() while leaving signup open.
+    # Now closes signup first, then opens login (clean single-window flow).
+    def go_to_login():
+        screen2.destroy()
+        login_screen()
+
     login_button = tk.Button(
         screen2,
         text="Login",
-        command=login_screen,
+        command=go_to_login,
         font=("Helvetica", 10),
         bg="#e4cea7",
         fg="#2e1e0f",
@@ -279,7 +273,7 @@ def display_signup():
         cursor="hand2",
     )
     login_button.place(x=730, y=537, width=110, height=28)
-    screen2.mainloop()
+    # Bug fix: removed screen2.mainloop() — nested event loops break Toplevel behaviour
 
 
 display_home()
